@@ -493,6 +493,7 @@ end
 _G.WOWEngineModules["ForeverWaves"] = {
     id = "ForeverWaves",
     version = NS.Version,
+    loaded = true,
     standalone = true,
     owner = "standalone",
     api = NS,
