@@ -288,11 +288,20 @@ function UI:RefreshQuestieDock()
     dock.barTxt:SetText(string.format("%s W%d: %d%% (%d/%d) | Roster %d/%d", tostring(gShort), wId, gPct, gReady, gTotal, rReady, rTotal))
 end
 
-function UI:ScheduleQuestieDockRefresh()
+UI._dockRefreshPending = false
+UI._dockScanNeeded = false
+
+function UI:ScheduleQuestieDockRefresh(needsPlayerScan)
+    if needsPlayerScan then UI._dockScanNeeded = true end
     if UI._dockRefreshPending then return end
     UI._dockRefreshPending = true
     local function doRefresh()
         UI._dockRefreshPending = false
+        local doScan = UI._dockScanNeeded
+        UI._dockScanNeeded = false
+        if doScan and NS.Roster and type(NS.Roster.ScanCurrentPlayer) == "function" then
+            pcall(NS.Roster.ScanCurrentPlayer, NS.Roster)
+        end
         UI:RefreshQuestieDock()
         if UI.frame and UI.frame:IsShown() then UI:RefreshUI() end
         if NS.WaveGantt and NS.WaveGantt.frame and NS.WaveGantt.frame:IsShown() then
@@ -538,6 +547,30 @@ function UI:RefreshGroupsDashboard()
                             pt:SetAllPoints(pb)
                             pt:SetJustifyH("CENTER")
                             pb.txt = pt
+                            -- OPT-4: Bind once on pool creation (0 closures per refresh!)
+                            pb:SetScript("OnClick", function(self)
+                                local ctx = self._phaseCtx
+                                if ctx and ctx.cEval and ctx.cEval.isCreated and ctx.ph and NS.WavePlanner then
+                                    NS.WavePlanner:ToggleManualPhaseCheck(ctx.cEval.key, ctx.ph.id)
+                                    UI:RefreshGroupsDashboard()
+                                    UI:ScheduleQuestieDockRefresh(false)
+                                end
+                            end)
+                            pb:SetScript("OnEnter", function(self)
+                                local ctx = self._phaseCtx
+                                if not (GameTooltip and ctx and ctx.cEval and ctx.ph) then return end
+                                GameTooltip:SetOwner(self, "ANCHOR_TOP")
+                                GameTooltip:AddLine(string.format("|cff00aeff%s|r — %s: %s", tostring(ctx.cEval.name), ctx.ph.id, ctx.ph.name or ctx.ph.short))
+                                GameTooltip:AddLine(string.format("Progress: |cffffd100%d%%|r (Click to toggle manual override)", tonumber(ctx.pct) or 0), 0.9, 0.9, 0.9)
+                                if ctx.pr and ctx.pr.completed then
+                                    for _, line in ipairs(ctx.pr.completed) do GameTooltip:AddLine("  + " .. tostring(line), 0.3, 1.0, 0.4, true) end
+                                end
+                                if ctx.pr and ctx.pr.missing then
+                                    for _, line in ipairs(ctx.pr.missing) do GameTooltip:AddLine("  - " .. tostring(line), 1.0, 0.65, 0.3, true) end
+                                end
+                                GameTooltip:Show()
+                            end)
+                            pb:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
                             row.pills[pIdx] = pb
                         end
                         f.groupCharRows[rowUsed] = row
@@ -571,27 +604,11 @@ function UI:RefreshGroupsDashboard()
                                 else pb.bg:SetColorTexture(0.16, 0.22, 0.34, 0.88) end
                             end
                             pb.txt:SetText(string.format("%s %s", ph.id, isDone and "OK" or (pct .. "%")))
-                            pb:SetScript("OnClick", function()
-                                if cEval.isCreated then
-                                    WP:ToggleManualPhaseCheck(cEval.key, ph.id)
-                                    UI:RefreshGroupsDashboard()
-                                    UI:ScheduleQuestieDockRefresh()
-                                end
-                            end)
-                            pb:SetScript("OnEnter", function(self)
-                                if not GameTooltip then return end
-                                GameTooltip:SetOwner(self, "ANCHOR_TOP")
-                                GameTooltip:AddLine(string.format("|cff00aeff%s|r — %s: %s", tostring(cEval.name), ph.id, ph.name or ph.short))
-                                GameTooltip:AddLine(string.format("Progress: |cffffd100%d%%|r (Click to toggle manual override)", pct), 0.9, 0.9, 0.9)
-                                if pr and pr.completed then
-                                    for _, line in ipairs(pr.completed) do GameTooltip:AddLine("  + " .. tostring(line), 0.3, 1.0, 0.4, true) end
-                                end
-                                if pr and pr.missing then
-                                    for _, line in ipairs(pr.missing) do GameTooltip:AddLine("  - " .. tostring(line), 1.0, 0.65, 0.3, true) end
-                                end
-                                GameTooltip:Show()
-                            end)
-                            pb:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
+                            pb._phaseCtx = pb._phaseCtx or {}
+                            pb._phaseCtx.cEval = cEval
+                            pb._phaseCtx.ph = ph
+                            pb._phaseCtx.pr = pr
+                            pb._phaseCtx.pct = pct
                             pb:Show()
                         else
                             pb:Hide()
@@ -746,8 +763,11 @@ evFrame:SetScript("OnEvent", function(_, event)
             InitStandaloneMinimapButton()
             UI:InitQuestieDock()
         end
+    elseif event == "QUEST_LOG_UPDATE" then
+        -- OPT-2: Never run ScanCurrentPlayer() on bursty QUEST_LOG_UPDATE ticks!
+        UI:ScheduleQuestieDockRefresh(false)
     else
-        NS.Roster:ScanCurrentPlayer()
-        UI:ScheduleQuestieDockRefresh()
+        -- OPT-2: Coalesce skill/level/resting scans inside 0.25s debounce!
+        UI:ScheduleQuestieDockRefresh(true)
     end
 end)

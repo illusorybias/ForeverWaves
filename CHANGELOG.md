@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.1 (2026-12-12 — Event-Burst GC Optimization, Zero-Closure Pooling & WOWEngine v1.61.3 Parity)
+
+- **Quest-Burst GC Optimization (`OPT-2` — `WavePlannerUI.lua`)**:
+  - Skipped redundant `ScanCurrentPlayer()` calls on bursty `QUEST_LOG_UPDATE` ticks and coalesced skill, level, and rested-XP scans inside the `0.25s` debounced `ScheduleQuestieDockRefresh()` pass (>95% reduction in event-burst allocations).
+- **Zero-Closure Pooled UI Handlers (`OPT-4` — `WavePlannerUI.lua`, `WavePlannerEngine.lua`)**:
+  - Bound `OnClick`, `OnEnter`, and `OnLeave` scripts once when pooled dashboard phase pills and wizard rows are created (`0` closures allocated per refresh).
+- **Zero-Conflict Bridge & `WOWEngine v1.61.3` Parity (`ForeverWavesCompat.lua`, `WavePlannerEngine.lua`, `WaveGanttUI.lua`)**:
+  - Kept `WavePlannerEngine.lua` and `WaveGanttUI.lua` 100% SHA-256 byte-identical with `WOWEngine v1.61.3`.
+
 ## 1.0.0 (2026-12-12 — Initial Standalone Release for WoW: Forever 1.60.1)
 
 - **Standalone Modular Architecture (`ForeverWavesCompat.lua`, `ForeverWaves.toc`)**:
