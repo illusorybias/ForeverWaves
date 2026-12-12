@@ -12,7 +12,7 @@ local string, table, math = string, table, math
 _G.ForeverWaves = NS
 _G.WOWEngineModules = _G.WOWEngineModules or {}
 
-NS.Version = "1.0.1"
+NS.Version = "1.0.2"
 NS.Brand = "IllusoryBias"
 NS.AddonLabel = "ForeverWaves"
 NS.Modules = {}
@@ -83,32 +83,109 @@ local PRIMARY_PROF_SET = {
     ["mining"] = "Mining", ["skinning"] = "Skinning", ["tailoring"] = "Tailoring",
 }
 local SECONDARY_PROF_SET = {
-    ["first aid"] = "First Aid", ["cooking"] = "Cooking", ["fishing"] = "Fishing",
+    ["first aid"] = "First Aid",
+    ["cooking"] = "Cooking",
+    ["fishing"] = "Fishing",
+    ["comprehension"] = "Comprehension",
+    ["lockpicking"] = "Lockpicking",
+    ["poisons"] = "Poisons",
 }
+
+local function PlayerKnowsComprehensionSpell()
+    if type(GetSpellInfo) == "function" then
+        local okS, sName = pcall(GetSpellInfo, "Comprehend Scroll")
+        if okS and type(sName) == "string" and sName ~= "" then
+            return true
+        end
+    end
+    if type(GetNumSpellTabs) == "function" and type(GetSpellTabInfo) == "function" and type(GetSpellBookItemName) == "function" then
+        local okT, numTabs = pcall(GetNumSpellTabs)
+        if okT and tonumber(numTabs) then
+            for tab = 1, math.min(2, tonumber(numTabs)) do
+                local okI, _, _, offset, numSlots = pcall(GetSpellTabInfo, tab)
+                if okI and tonumber(offset) and tonumber(numSlots) then
+                    for slot = offset + 1, offset + numSlots do
+                        local okN, spName = pcall(GetSpellBookItemName, slot, BOOKTYPE_SPELL or "spell")
+                        if okN and type(spName) == "string" then
+                            local low = string.lower(spName)
+                            if string.find(low, "comprehend", 1, true) or string.find(low, "comprehension", 1, true) then
+                                return true
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return false
+end
 
 local function ScanSkillLines()
     local primary, secondary, caps = {}, {}, {}
-    if type(GetNumSkillLines) ~= "function" or type(GetSkillLineInfo) ~= "function" then
-        return primary, secondary, caps
-    end
-    local okN, numLines = pcall(GetNumSkillLines)
-    if not okN or not tonumber(numLines) then return primary, secondary, caps end
-    for i = 1, tonumber(numLines) do
-        local okI, skillName, isHeader, _, skillRank, _, _, skillMaxRank = pcall(GetSkillLineInfo, i)
-        if okI and (not isHeader) and type(skillName) == "string" then
-            local low = string.lower(C.Trim(skillName))
-            local rank = tonumber(skillRank) or 0
-            local maxR = tonumber(skillMaxRank) or 0
-            if PRIMARY_PROF_SET[low] then
-                local canon = PRIMARY_PROF_SET[low]
-                primary[canon] = rank
-                caps[canon] = maxR
-            elseif SECONDARY_PROF_SET[low] then
-                local canon = SECONDARY_PROF_SET[low]
-                secondary[canon] = rank
-                caps[canon] = maxR
+    if type(GetNumSkillLines) == "function" and type(GetSkillLineInfo) == "function" then
+        local okN, numLines = pcall(GetNumSkillLines)
+        if okN and tonumber(numLines) then
+            for i = 1, tonumber(numLines) do
+                local okI, skillName, isHeader, _, skillRank, _, _, skillMaxRank = pcall(GetSkillLineInfo, i)
+                if okI and (not isHeader) and type(skillName) == "string" then
+                    local low = string.lower(C.Trim(skillName))
+                    local rank = tonumber(skillRank) or 0
+                    local maxR = tonumber(skillMaxRank) or 0
+                    if PRIMARY_PROF_SET[low] then
+                        local canon = PRIMARY_PROF_SET[low]
+                        primary[canon] = rank
+                        caps[canon] = maxR
+                    elseif SECONDARY_PROF_SET[low] then
+                        local canon = SECONDARY_PROF_SET[low]
+                        secondary[canon] = rank
+                        caps[canon] = maxR
+                    else
+                        for subKey, canon in pairs(SECONDARY_PROF_SET) do
+                            if string.find(low, subKey, 1, true) then
+                                if (not secondary[canon]) or rank > secondary[canon] then
+                                    secondary[canon] = rank
+                                    caps[canon] = maxR
+                                end
+                                break
+                            end
+                        end
+                    end
+                end
             end
         end
+    end
+    -- ERR-061: C_TradeSkillUI catches secondary/class skills (e.g. Mage Comprehension) even if Skills headers are collapsed
+    if C_TradeSkillUI and type(C_TradeSkillUI.GetAllProfessionTradeSkillLines) == "function"
+        and type(C_TradeSkillUI.GetProfessionInfoBySkillLineID) == "function" then
+        local okL, lineIDs = pcall(C_TradeSkillUI.GetAllProfessionTradeSkillLines)
+        if okL and type(lineIDs) == "table" then
+            for _, lineID in ipairs(lineIDs) do
+                local okP, pInfo = pcall(C_TradeSkillUI.GetProfessionInfoBySkillLineID, lineID)
+                if okP and type(pInfo) == "table" then
+                    local rawName = pInfo.professionName or pInfo.parentProfessionName
+                    if type(rawName) == "string" then
+                        local low = string.lower(C.Trim(rawName))
+                        local rank = tonumber(pInfo.skillLevel) or 0
+                        local maxR = tonumber(pInfo.maxSkillLevel) or 0
+                        if rank > 0 or maxR > 0 then
+                            for subKey, canon in pairs(SECONDARY_PROF_SET) do
+                                if low == subKey or string.find(low, subKey, 1, true) then
+                                    local r = (rank > 0) and rank or 1
+                                    if (not secondary[canon]) or r > secondary[canon] then
+                                        secondary[canon] = r
+                                        caps[canon] = math.max(caps[canon] or 0, maxR)
+                                    end
+                                    break
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+    if not secondary["Comprehension"] and PlayerKnowsComprehensionSpell() then
+        secondary["Comprehension"] = 1
     end
     return primary, secondary, caps
 end

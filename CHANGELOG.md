@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2 (2026-12-12 — ERR-061 Mage Comprehension Detection & P1.4 Clarity Fix)
+
+- **Fixed Mage `Comprehension` Detection (`ERR-061` — `ForeverWavesCompat.lua`, `WavePlannerEngine.lua`)**:
+  - Added `"Comprehension"`, `"Lockpicking"`, and `"Poisons"` to `SECONDARY_PROF_SET` in `ForeverWavesCompat.lua` plus `C_TradeSkillUI.GetAllProfessionTradeSkillLines()` and `"Comprehend Scroll"` spellbook fallbacks so Mage Comprehension is always detected even when Skills tab headers are collapsed.
+  - Updated `WavePlannerEngine.lua` `P1.4` wording to **`"Train Comprehension (Mage Char Lv 6+)"`** and synced byte-identically with **`WOWEngine v1.61.4`**.
+
 ## 1.0.1 (2026-12-12 — Event-Burst GC Optimization, Zero-Closure Pooling & WOWEngine v1.61.3 Parity)
 
 - **Quest-Burst GC Optimization (`OPT-2` — `WavePlannerUI.lua`)**:

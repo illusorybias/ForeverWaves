@@ -2,7 +2,7 @@
 ## Title: |cFFF5A623ForeverWaves|r — WoW: Forever Wave Planner & Gantt
 ## Notes: Built exclusively for World of Warcraft: Forever (Interface 16001). Deterministic Multi-Alt Wave Planner, 5-Wave x 19-Phase Roster Optimizer, In-Game Gantt Chart & Auto-Targeting Questie HUD. 100% Free Forever (MIT), 100% Blizzard TOS-compliant. Zero-conflict bridge with WOWEngine. By IllusoryBias.
 ## Author: IllusoryBias
-## Version: 1.0.1
+## Version: 1.0.2
 ## SavedVariables: ForeverWavesDB
 ## OptionalDeps: WOWEngine, Altoholic, DataStore, DataStore_Characters, DataStore_Crafts, Questie, TomTom
 ## X-Curse-Project-ID: 1870035
