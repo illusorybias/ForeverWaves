@@ -1,0 +1,43 @@
+name: Package & Publish ForeverWaves to CurseForge (WoW Forever)
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify WoW Forever-only TOC (Interface 16001)
+        shell: bash
+        run: |
+          if ! grep -Eq "^## Interface:\s*16001\s*$" ForeverWaves.toc; then
+            echo "ERROR: ForeverWaves.toc must declare strictly '## Interface: 16001'"
+            grep -i "^## Interface" ForeverWaves.toc || true
+            exit 1
+          fi
+          if grep -Eiq "^## Interface-(Mainline|Classic|Vanilla|BCC|TBC|Wrath|Cata|Mists):" ForeverWaves.toc; then
+            echo "ERROR: Non-Forever flavor Interface headers are not allowed in ForeverWaves.toc"
+            exit 1
+          fi
+          if ! grep -Eq "^## X-Curse-Project-ID:\s*[0-9]+\s*$" ForeverWaves.toc; then
+            echo "ERROR: ForeverWaves.toc is missing numeric '## X-Curse-Project-ID:'"
+            exit 1
+          fi
+
+      - name: Package and Upload to CurseForge
+        uses: BigWigsMods/packager@v2
+        with:
+          args: -g 1.60.1
+        env:
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}
+          GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}

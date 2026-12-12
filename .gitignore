@@ -1,0 +1,7 @@
+# Local editor / OS / packager artifacts
+.DS_Store
+Thumbs.db
+*.zip
+.release/
+*.log
+*.tmp

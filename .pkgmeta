@@ -1,0 +1,9 @@
+package-as: ForeverWaves
+enable-toc-creation: no
+
+ignore:
+  - .github
+  - .github/*
+  - .gitignore
+  - README.md
+  - CHANGELOG.md
