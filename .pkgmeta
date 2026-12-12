@@ -7,3 +7,5 @@ ignore:
   - .gitignore
   - README.md
   - CHANGELOG.md
+  - branding
+  - branding/*

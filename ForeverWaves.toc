@@ -5,7 +5,7 @@
 ## Version: 1.0.0
 ## SavedVariables: ForeverWavesDB
 ## OptionalDeps: WOWEngine, Altoholic, DataStore, DataStore_Characters, DataStore_Crafts, Questie, TomTom
-# ## X-Curse-Project-ID: <PENDING_USER_CF_ID>
+## X-Curse-Project-ID: 1870035
 
 ForeverWavesCompat.lua
 WavePlannerEngine.lua

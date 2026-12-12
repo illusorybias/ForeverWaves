@@ -1,10 +1,13 @@
 ![WoW Forever 1.60.1](https://img.shields.io/badge/WoW%3A%20Forever-1.60.1%20%7C%20Interface%2016001-0A192F?style=for-the-badge&labelColor=F5A623)
 ![Blizzard TOS Compliant](https://img.shields.io/badge/Blizzard%20TOS-100%25%20Compliant-10B981?style=for-the-badge&labelColor=0A192F)
 ![100% Free MIT](https://img.shields.io/badge/License-MIT%20Free%20Forever-00AEFF?style=for-the-badge&labelColor=0A192F)
+![CurseForge Downloads](https://img.shields.io/curseforge/dt/1870035?style=for-the-badge&logo=curseforge&color=F5A623&labelColor=0A192F)
 
 # ForeverWaves — WoW: Forever Wave Planner & Gantt Chart
 
 Standalone multi-alt Wave Leveling Planner, deterministic Roster Optimizer, native In-Game Project Plan / Gantt Chart, and Auto-Targeting Questie HUD built **exclusively for World of Warcraft: Forever (`1.60.1` / `Interface 16001`)**.
+
+- **CurseForge Listing:** [curseforge.com/wow/addons/foreverwaves](https://www.curseforge.com/wow/addons/foreverwaves) (`Project ID 1870035`, `v1.0.0`)
 
 - **100% Free Forever (MIT)** & **100% Blizzard TOS-compliant** (visual guidance and manual clicks only; zero gameplay automation, zero runtime HTTP).
 - **Zero-Conflict WOWEngine Companion:** Automatically bridges cleanly via `_G.WOWEngineModules["ForeverWaves"]` when installed alongside **WOWEngine** (shares live theme & plan state, suppresses duplicate minimap buttons & HUD bars, and performs a one-time non-destructive import from `WOWEngineDB`).
