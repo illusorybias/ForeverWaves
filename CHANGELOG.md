@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.3 (2026-12-13 — AddOn List Grouping, Custom Round TGA Icon & WOWEngine_Waves Sub-Addon Parity)
+
+- **Native AddOn List Grouping & Custom Icon (`ForeverWaves.toc`, `Media/ForeverWaves-Icon.tga`)**:
+  - Added `## Group: WOWEngine`, `## Category: Quests`, and custom `128x128` uncompressed 32-bit RGBA emblem **`Media/ForeverWaves-Icon.tga`** (`## IconTexture: Interface\AddOns\ForeverWaves\Media\ForeverWaves-Icon`) so standalone **ForeverWaves** groups cleanly under `WOWEngine` with a crisp round icon in the WoW: Forever (`16001`) AddOn List.
+- **Zero-Conflict `WOWEngine_Waves` Sub-Addon Parity (`WavePlannerEngine.lua`, `WaveGanttUI.lua`)**:
+  - Extended the single-instance standalone guard to detect both `WOWEngine` and the new modular `WOWEngine_Waves` sub-addon (`addonName == "WOWEngine" or addonName == "WOWEngine_Waves"`), preserving 100% SHA-256 byte-identical parity with **`WOWEngine v1.61.9`** and zero CurseForge folder collision.
+
 ## 1.0.2 (2026-12-12 — ERR-061 Mage Comprehension Detection & P1.4 Clarity Fix)
 
 - **Fixed Mage `Comprehension` Detection (`ERR-061` — `ForeverWavesCompat.lua`, `WavePlannerEngine.lua`)**:
