@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.4 (2026-12-13 — Shared IllusoryBiasHub 3-Tier Minimap Hub, Custom Minimap Emblem & WOWEngine v1.61.11 Parity)
+
+- **Shared 3-Tier Minimap Governance (`IllusoryBiasHub.lua` rev 1 — `ForeverWaves.toc`, `WavePlannerUI.lua`)**:
+  - Bundled byte-identical **`IllusoryBiasHub.lua`** (matching **`WOWEngine v1.61.11`** and **`Snuggies v1.0.13`**): displays ForeverWaves' custom round emblem (`Media/ForeverWaves-Icon.tga`) when solo, auto-combines with other IllusoryBias standalones into a single Suite Hub button when 2+ standalones run without `WOWEngine` (+ `/fw separate` opt-out toggle), and cleanly yields to `WOWEngine`'s round emblem when `WOWEngine` is installed.
+  - Registered `Wave Planner 2.0` and `Wave Project Plan & Gantt Chart` dynamically into `_G.IllusoryBiasHub:RegisterMatrixCard(...)` for seamless dynamic Matrices Hub integration.
+
 ## 1.0.3 (2026-12-13 — AddOn List Grouping, Custom Round TGA Icon & WOWEngine_Waves Sub-Addon Parity)
 
 - **Native AddOn List Grouping & Custom Icon (`ForeverWaves.toc`, `Media/ForeverWaves-Icon.tga`)**:

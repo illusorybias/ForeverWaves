@@ -644,12 +644,30 @@ function UI:ToggleUI()
 end
 
 -- ----------------------------------------------------------------------------
--- 3. STANDALONE MINIMAP BUTTON (Auto-Hides When Attached to WOWEngine!)
+-- 3. STANDALONE MINIMAP BUTTON (3-Tier _G.IllusoryBiasHub Governance!)
 -- ----------------------------------------------------------------------------
+local function HideStandaloneMinimapButton()
+    if NS.minimapButton and NS.minimapButton.Hide then
+        NS.minimapButton:Hide()
+    end
+end
+
 local function InitStandaloneMinimapButton()
-    if NS.attachedToWOWEngine then return end
     local db = NS:EnsureDB()
-    if db.minimapHide then return end
+    if db.minimapHide then
+        HideStandaloneMinimapButton()
+        return
+    end
+    local hub = _G.IllusoryBiasHub
+    if type(hub) == "table" and type(hub.ShouldAddonShowOwnMinimapButton) == "function" then
+        if not hub:ShouldAddonShowOwnMinimapButton("ForeverWaves") then
+            HideStandaloneMinimapButton()
+            return
+        end
+    elseif NS.attachedToWOWEngine then
+        HideStandaloneMinimapButton()
+        return
+    end
     if NS.minimapButton then NS.minimapButton:Show(); return end
 
     local btn = CreateFrame("Button", "ForeverWavesMinimapButton", Minimap)
@@ -667,7 +685,7 @@ local function InitStandaloneMinimapButton()
     local icon = btn:CreateTexture(nil, "BACKGROUND")
     icon:SetSize(20, 20)
     icon:SetPoint("CENTER", 0, 1)
-    icon:SetTexture("Interface\\Icons\\INV_Misc_Map_01")
+    icon:SetTexture("Interface\\AddOns\\ForeverWaves\\Media\\ForeverWaves-Icon")
 
     local function UpdatePos()
         local ang = math.rad(tonumber(db.minimapAngle) or 210)
@@ -689,12 +707,64 @@ local function InitStandaloneMinimapButton()
         GameTooltip:AddLine("|cfff5a623ForeverWaves|r |cff88ccffv" .. tostring(NS.Version) .. "|r")
         GameTooltip:AddLine("Left-Click: Wave Planner Dashboard (/waves)", 1, 1, 1)
         GameTooltip:AddLine("Right-Click: Wave Project Plan & Gantt (/gantt)", 0.8, 0.9, 1)
-        GameTooltip:AddLine("Wizard: /waveplan", 0.7, 0.9, 0.7)
+        GameTooltip:AddLine("Wizard: /waveplan  |  Separate Icon: /fw separate", 0.7, 0.9, 0.7)
         GameTooltip:Show()
     end)
     btn:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
 
     NS.minimapButton = btn
+end
+
+-- Register ForeverWaves with shared _G.IllusoryBiasHub (3-Tier Minimap & Dynamic Matrices Hub)
+if type(_G.IllusoryBiasHub) == "table" then
+    if type(_G.IllusoryBiasHub.RegisterAddon) == "function" then
+        _G.IllusoryBiasHub:RegisterAddon("ForeverWaves", {
+            title = "ForeverWaves Planner",
+            icon = "Interface\\AddOns\\ForeverWaves\\Media\\ForeverWaves-Icon",
+            order = 10,
+            isLoaded = function() return true end,
+            onOpen = function() UI:ToggleUI() end,
+            menuActions = {
+                { label = "Wave Planner Dashboard", fn = function() UI:ToggleUI() end },
+                { label = "Wave Gantt Chart",       fn = function() if NS.WaveGantt and NS.WaveGantt.Toggle then NS.WaveGantt:Toggle() end end },
+                { label = "3-Step Plan Builder",    fn = function() if NS.WavePlanner and NS.WavePlanner.OpenPlanWizard then NS.WavePlanner:OpenPlanWizard() end end },
+            },
+            getMinimapDB = function() return NS:EnsureDB() end,
+            showOwnButton = InitStandaloneMinimapButton,
+            hideOwnButton = HideStandaloneMinimapButton,
+            isSeparateOptOut = function()
+                local db = NS:EnsureDB()
+                return type(db) == "table" and db.separateMinimapIcon == true
+            end,
+            setSeparateOptOut = function(v)
+                local db = NS:EnsureDB()
+                db.separateMinimapIcon = v and true or false
+                if _G.IllusoryBiasHub and _G.IllusoryBiasHub.RefreshMinimapButtons then
+                    _G.IllusoryBiasHub:RefreshMinimapButtons()
+                end
+            end,
+        })
+    end
+    if type(_G.IllusoryBiasHub.RegisterMatrixCard) == "function" then
+        _G.IllusoryBiasHub:RegisterMatrixCard("wave_planner", {
+            moduleId = "waves",
+            order = 60,
+            title = "Wave Planner 2.0 (Groups x Waves x Phases)",
+            desc  = "Groups of 4, targeted spec & professions, auto-detected 5-Wave x 19-Phase progress.",
+            btn   = "Open Waves",
+            isAvailable = function() return true end,
+            fn    = function() UI:ShowUI() end,
+        })
+        _G.IllusoryBiasHub:RegisterMatrixCard("wave_gantt", {
+            moduleId = "waves",
+            order = 65,
+            title = "Wave Project Plan & Gantt Chart (/gantt)",
+            desc  = "Visual 5-Wave x 19-Phase timeline with Group roll-ups, active line & supply-chain flow.",
+            btn   = "Open Gantt",
+            isAvailable = function() return NS.WaveGantt and type(NS.WaveGantt.Open) == "function" end,
+            fn    = function() NS.WaveGantt:Open() end,
+        })
+    end
 end
 
 -- ----------------------------------------------------------------------------
@@ -714,6 +784,13 @@ SlashCmdList["FOREVERWAVES"] = function(msg)
         local ws = NS:GetWaveState()
         ws.dockQuestieHeader = not (ws.dockQuestieHeader == true)
         if ws.dockQuestieHeader then UI:InitQuestieDock() elseif UI.questieDock then UI.questieDock:Hide() end
+    elseif cmd == "separate" or cmd == "split" then
+        local db = NS:EnsureDB()
+        db.separateMinimapIcon = not (db.separateMinimapIcon == true)
+        if type(_G.IllusoryBiasHub) == "table" and type(_G.IllusoryBiasHub.RefreshMinimapButtons) == "function" then
+            _G.IllusoryBiasHub:RefreshMinimapButtons()
+        end
+        NS:Print("Separate ForeverWaves minimap icon: " .. (db.separateMinimapIcon and "|cff00ff00ON|r" or "|cffff9900OFF (managed by IllusoryBias Suite Hub)|r"))
     elseif cmd == "help" then
         NS:Print("=== ForeverWaves v" .. tostring(NS.Version) .. " (WoW: Forever 1.60.1) ===")
         NS:Print("|cffffd100/waves|r or |cffffd100/fw|r - Toggle Groups x Waves x Phases Dashboard")

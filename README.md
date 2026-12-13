@@ -7,7 +7,7 @@
 
 Standalone multi-alt Wave Leveling Planner, deterministic Roster Optimizer, native In-Game Project Plan / Gantt Chart, and Auto-Targeting Questie HUD built **exclusively for World of Warcraft: Forever (`1.60.1` / `Interface 16001`)**.
 
-- **CurseForge Listing:** [curseforge.com/wow/addons/foreverwaves](https://www.curseforge.com/wow/addons/foreverwaves) (`Project ID 1870035`, `v1.0.3`)
+- **CurseForge Listing:** [curseforge.com/wow/addons/foreverwaves](https://www.curseforge.com/wow/addons/foreverwaves) (`Project ID 1870035`, `v1.0.4`)
 
 - **100% Free Forever (MIT)** & **100% Blizzard TOS-compliant** (visual guidance and manual clicks only; zero gameplay automation, zero runtime HTTP).
 - **Zero-Conflict WOWEngine Companion:** Automatically bridges cleanly via `_G.WOWEngineModules["ForeverWaves"]` when installed alongside **WOWEngine** (shares live theme & plan state, suppresses duplicate minimap buttons & HUD bars, and performs a one-time non-destructive import from `WOWEngineDB`).
