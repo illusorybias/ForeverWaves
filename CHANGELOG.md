@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 (2026-12-15 — Simple 4-Step Interactive Quick-Start Tutorial & Suite Guide API — FU-107)
+
+- **Simple 4-Step Interactive Walkthrough (`ForeverWavesGuideFrame` — `WaveGanttUI.lua`, `WavePlannerUI.lua`, `ForeverWavesCompat.lua`):**
+  - Added a clean, draggable, dual-theme **`ForeverWavesGuideFrame`** (`HIGH` strata, `SetToplevel(true)`, `0` overlaps) guiding players in 4 quick steps: (1) 3-Step Plan Wizard & Presets, (2) Groups x Waves x Phases Dashboard, (3) Native In-Game Gantt Chart & Leapfrog Rotation, and (4) Auto-Targeting HUD & Quick Commands with 1-click **`Open Plan Wizard`** and **`Open Gantt Chart`** launchers.
+  - Added **`? Guide`** header buttons on BOTH the Wave Dashboard and Gantt Chart, **`/fw guide`** / **`/waves guide`** slash commands, and `ForeverWaves Guide` in `IllusoryBiasHub`.
+  - Exposed unified **`ForeverWaves:ShowGuide(step)`** (`NS:ShowGuide` / `WaveGantt:ShowGuide`) for 1-click launching from **`WOWEngine v1.62.0`**'s Core Tutorial Hub, with a smart first-open standalone guard (`"Don't show automatically again"` checkbox; auto-skips when hosted inside `WOWEngine` for zero login-spam popups!).
+
 ## 1.0.4 (2026-12-13 — Shared IllusoryBiasHub 3-Tier Minimap Hub, Custom Minimap Emblem & WOWEngine v1.61.11 Parity)
 
 - **Shared 3-Tier Minimap Governance (`IllusoryBiasHub.lua` rev 1 — `ForeverWaves.toc`, `WavePlannerUI.lua`)**:

@@ -12,7 +12,7 @@ local string, table, math = string, table, math
 _G.ForeverWaves = NS
 _G.WOWEngineModules = _G.WOWEngineModules or {}
 
-NS.Version = "1.0.4"
+NS.Version = "1.1.0"
 NS.Brand = "IllusoryBias"
 NS.AddonLabel = "ForeverWaves"
 NS.Modules = {}

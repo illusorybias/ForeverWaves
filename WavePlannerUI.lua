@@ -384,6 +384,14 @@ function UI:EnsureDashboardFrame()
         if NS.Theme and NS.Theme.Toggle then NS.Theme:Toggle(true) end
     end)
 
+    local guideBtn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+    guideBtn:SetSize(76, 22)
+    guideBtn:SetPoint("RIGHT", themeBtn, "LEFT", -6, 0)
+    FitBtnText(guideBtn, "|cfff5a623? Guide|r")
+    guideBtn:SetScript("OnClick", function()
+        if NS.WaveGantt and NS.WaveGantt.ShowGuide then NS.WaveGantt:ShowGuide(1, true) end
+    end)
+
     -- Group Filter Pills (All, G1..G5)
     f.groupPills = {}
     local gLabels = { {0, "All"}, {1, "G1"}, {2, "G2"}, {3, "G3"}, {4, "G4"}, {5, "G5"} }
@@ -636,6 +644,9 @@ function UI:ShowUI()
     f:Show()
     if f.Raise then pcall(function() f:Raise() end) end
     UI:RefreshGroupsDashboard()
+    if NS.WaveGantt and NS.WaveGantt.MaybeShowFirstOpenGuide then
+        NS.WaveGantt:MaybeShowFirstOpenGuide()
+    end
 end
 
 function UI:ToggleUI()
@@ -728,6 +739,7 @@ if type(_G.IllusoryBiasHub) == "table" then
                 { label = "Wave Planner Dashboard", fn = function() UI:ToggleUI() end },
                 { label = "Wave Gantt Chart",       fn = function() if NS.WaveGantt and NS.WaveGantt.Toggle then NS.WaveGantt:Toggle() end end },
                 { label = "3-Step Plan Builder",    fn = function() if NS.WavePlanner and NS.WavePlanner.OpenPlanWizard then NS.WavePlanner:OpenPlanWizard() end end },
+                { label = "ForeverWaves Guide",     fn = function() if NS.WaveGantt and NS.WaveGantt.ShowGuide then NS.WaveGantt:ShowGuide(1, true) end end },
             },
             getMinimapDB = function() return NS:EnsureDB() end,
             showOwnButton = InitStandaloneMinimapButton,
@@ -778,6 +790,8 @@ SlashCmdList["FOREVERWAVES"] = function(msg)
         if NS.WaveGantt and NS.WaveGantt.Toggle then NS.WaveGantt:Toggle() end
     elseif cmd == "wizard" or cmd == "setup" or cmd == "waveplan" then
         if NS.WavePlanner and NS.WavePlanner.OpenPlanWizard then NS.WavePlanner:OpenPlanWizard() end
+    elseif cmd == "guide" or cmd == "tutorial" or cmd == "walkthrough" then
+        if NS.WaveGantt and NS.WaveGantt.ShowGuide then NS.WaveGantt:ShowGuide(1, true) end
     elseif cmd == "theme" then
         if NS.Theme and NS.Theme.Toggle then NS.Theme:Toggle(true) end
     elseif cmd == "hud" or cmd == "dock" then
@@ -798,6 +812,7 @@ SlashCmdList["FOREVERWAVES"] = function(msg)
         NS:Print("|cffffd100/waveplan|r - Open Simplified 3-Step Wave Plan Builder Wizard")
         NS:Print("|cffffd100/fw theme|r - Switch IllusoryBias Navy/Gold vs Standard WoW Theme")
         NS:Print("|cffffd100/fw hud|r - Toggle Auto-Targeting Questie HUD")
+        NS:Print("|cffffd100/fw guide|r - Open the 4-Step Interactive Quick-Start Guide")
     else
         UI:ToggleUI()
     end
